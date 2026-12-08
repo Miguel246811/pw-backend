@@ -1,38 +1,39 @@
-
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, url_for
 
 app = Flask(__name__)
 
-@app.route("/", methods=["GET", "POST"])
-def calculadora():
-    resultado = None
-    erro = None
+cadastros = []
 
+NOMES_CURSOS = {
+    "web": "Programação Web",
+    "ia": "Inteligência Artificial",
+    "design": "Design",
+}
+
+@app.route("/")
+def inicio():
+    return redirect(url_for("cadastro"))
+
+@app.route("/cadastro", methods=["GET", "POST"])
+def cadastro():
     if request.method == "POST":
-        num1 = float(request.form.get("num1", 0))
-        num2 = float(request.form.get("num2", 0))
-        operacao = request.form.get("operacao")
+        nome = request.form["nome"]
+        email = request.form["email"]
+        idade = request.form["idade"]
+        curso_codigo = request.form["curso"]
 
-        if operacao == "soma":
-            resultado = num1 + num2
-
-        elif operacao == "subtracao":
-            resultado = num1 - num2
-
-        elif operacao == "multiplicacao":
-            resultado = num1 * num2
-
-        elif operacao == "divisao":
-            if num2 == 0:
-                erro = "Não é possível dividir por zero."
-            else:
-                resultado = num1 / num2
+        curso = NOMES_CURSOS[curso_codigo]
 
     return render_template(
-        "index.html",
-        resultado=resultado,
-        erro=erro
-    )
+            "resultado.html",
+            nome=nome,
+            email=email,
+            idade=idade,
+            curso=curso
+        )
+
+    return render_template("cadastro.html")
+
 
 if __name__ == "__main__":
     app.run(debug=True)
